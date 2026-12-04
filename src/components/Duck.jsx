@@ -1,9 +1,9 @@
-const INK = '#172044';
+const INK = '#103a4c';
 const YELLOW = '#ffd85e';
 const SHADE = '#f2b93b';
 const BEAK = '#ff9a3d';
-const CAP = '#6c8cf0';
-const CAP_DARK = '#4a67cc';
+const CAP = '#3fbcb4';
+const CAP_DARK = '#1f8f96';
 
 const line = { stroke: INK, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' };
 

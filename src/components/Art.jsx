@@ -1,8 +1,9 @@
-const INK = '#172044';
-const CREAM = '#f7edd5';
+const INK = '#103a4c';
+const CREAM = '#fbfeff';
 const BUTTER = '#ffd85e';
-const PERI = '#8f9fe3';
+const PERI = '#8fd2ee';
 const CORAL = '#ff9d8a';
+const SEA = '#178c96';
 const line = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
 
 const Frame = ({ children }) => (
@@ -15,7 +16,7 @@ const Photo = ({ x, y, w = 56, h = 64, sky = PERI, tilt = 0 }) => (
     <rect x={x} y={y} width={w} height={h} rx="6" fill={CREAM} {...line} />
     <rect x={x + 6} y={y + 6} width={w - 12} height={h - 20} rx="3" fill={sky} />
     <circle cx={x + w - 17} cy={y + 18} r="6" fill={BUTTER} />
-    <path d={`M${x + 6} ${y + h - 14}l${(w - 12) * 0.36} -${h * 0.3} ${(w - 12) * 0.24} ${h * 0.18} ${(w - 12) * 0.16} -${h * 0.1} ${(w - 12) * 0.24} ${h * 0.22}z`} fill="#4d6a8f" />
+    <path d={`M${x + 6} ${y + h - 14}l${(w - 12) * 0.36} -${h * 0.3} ${(w - 12) * 0.24} ${h * 0.18} ${(w - 12) * 0.16} -${h * 0.1} ${(w - 12) * 0.24} ${h * 0.22}z`} fill="#3f93a3" />
   </g>
 );
 
@@ -23,8 +24,8 @@ export const HeicArt = () => (
   <Frame>
     <Photo x={10} y={16} tilt={-9} sky={CORAL} />
     <Photo x={74} y={20} tilt={8} />
-    <path d="M52 18c10-12 28-12 38-1" fill="none" stroke={BUTTER} strokeWidth="4" strokeLinecap="round" />
-    <path d="M91 7v12l-12-1" fill="none" stroke={BUTTER} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M52 18c10-12 28-12 38-1" fill="none" stroke={SEA} strokeWidth="4" strokeLinecap="round" />
+    <path d="M91 7v12l-12-1" fill="none" stroke={SEA} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
   </Frame>
 );
 
@@ -34,8 +35,8 @@ export const ResizeArt = () => (
     <g fill={BUTTER} {...line}>
       {[[30, 14], [110, 14], [30, 84], [110, 84]].map(([x, y]) => <rect key={`${x}-${y}`} x={x - 7} y={y - 7} width="14" height="14" rx="3" />)}
     </g>
-    <path d="M118 92l14 6M132 98l-3-10M132 98l-10 1" fill="none" stroke={BUTTER} strokeWidth="3.5" strokeLinecap="round" />
-    <path d="M22 8L8 2M8 2l3 10M8 2l10-1" fill="none" stroke={BUTTER} strokeWidth="3.5" strokeLinecap="round" />
+    <path d="M118 92l14 6M132 98l-3-10M132 98l-10 1" fill="none" stroke={SEA} strokeWidth="3.5" strokeLinecap="round" />
+    <path d="M22 8L8 2M8 2l3 10M8 2l10-1" fill="none" stroke={SEA} strokeWidth="3.5" strokeLinecap="round" />
   </Frame>
 );
 
@@ -43,7 +44,7 @@ export const QrArt = () => (
   <Frame>
     <g fill="none" strokeLinecap="round">
       <path d="M32 50l-12 12a13 13 0 0018 18l12-12" stroke={PERI} strokeWidth="9" />
-      <path d="M38 62l14-14a13 13 0 00-2-19" stroke={BUTTER} strokeWidth="9" />
+      <path d="M38 62l14-14a13 13 0 00-2-19" stroke={SEA} strokeWidth="9" />
     </g>
     <g transform="rotate(5 98 50)">
       <rect x="68" y="20" width="60" height="60" rx="7" fill={CREAM} {...line} />
