@@ -4,10 +4,14 @@ import { calendarRoutes } from './calendar.js';
 import { HttpError } from './errors.js';
 import { financeRoutes } from './finance.js';
 import { createGoogle } from './google.js';
+import { createPlaid } from './plaid.js';
 import { plannerRoutes } from './planner.js';
 import { createVault } from './security.js';
 
-export function createApp({ db, secret, appUrl, googleClientId, googleClientSecret, fetchImpl }) {
+export function createApp({
+  db, secret, appUrl, googleClientId, googleClientSecret, fetchImpl,
+  plaidClientId, plaidSecret, plaidEnv, plaidFetch,
+}) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -16,11 +20,16 @@ export function createApp({ db, secret, appUrl, googleClientId, googleClientSecr
     next();
   });
 
+  const vault = createVault(secret);
   const google = createGoogle({
-    db, vault: createVault(secret), appUrl, fetchImpl,
+    db, vault, appUrl, fetchImpl,
     clientId: googleClientId, clientSecret: googleClientSecret,
   });
   const auth = createAuth({ db, secureCookies: appUrl.startsWith('https:'), googleStatus: google.status });
+
+  const plaid = createPlaid({
+    db, vault, clientId: plaidClientId, secret: plaidSecret, environment: plaidEnv || undefined, fetchImpl: plaidFetch,
+  });
 
   const api = Router();
   api.use((req, res, next) => {
@@ -37,7 +46,7 @@ export function createApp({ db, secret, appUrl, googleClientId, googleClientSecr
   api.use(auth.router);
   api.use(google.router);
   api.use(plannerRoutes({ db, requireUser: auth.requireUser }));
-  api.use(financeRoutes({ db, requireUser: auth.requireUser }));
+  api.use(financeRoutes({ db, plaid, requireUser: auth.requireUser }));
   api.use(calendarRoutes({ db, google, requireUser: auth.requireUser }));
   api.use(() => { throw new HttpError(404, 'Not found.'); });
   api.use((error, _req, res, _next) => {

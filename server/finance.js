@@ -56,7 +56,7 @@ function readTransaction(b) {
   return { ...row, account: b.account, to_account: to };
 }
 
-export function financeRoutes({ db, requireUser }) {
+export function financeRoutes({ db, plaid, requireUser }) {
   const router = Router();
   const all = (sql, ...args) => db.prepare(sql).all(...args);
 
@@ -76,7 +76,22 @@ export function financeRoutes({ db, requireUser }) {
     return set.amount_cents + change;
   }
 
-  const snapshot = (userId) => ({
+  /** Typed-in records and synced bank records, presented as one picture. */
+  function snapshot(userId) {
+    const { bank, accounts, transactions } = plaid.overview(userId);
+    const entered = entries(userId);
+    // A connected account's balance comes from the bank; otherwise from what was typed in.
+    const synced = BANK_ACCOUNTS.filter((a) => accounts.some((x) => x.type === a));
+    for (const type of synced) {
+      const known = accounts.filter((x) => x.type === type && x.balance_cents !== null);
+      entered.balances[type] = known.length ? known.reduce((sum, x) => sum + x.balance_cents, 0) : null;
+    }
+    // Both lists are already newest first, and the sort keeps that order within a day.
+    entered.transactions = [...entered.transactions, ...transactions].sort((a, b) => b.date.localeCompare(a.date));
+    return { ...entered, synced, bank };
+  }
+
+  const entries = (userId) => ({
     debts: all('SELECT * FROM debts WHERE user_id = ? ORDER BY id', userId)
       .map((r) => ({ id: r.id, name: r.name, balanceCents: r.balance_cents })),
     balances: Object.fromEntries(BANK_ACCOUNTS.map((a) => [a, balance(userId, a)])),
@@ -88,6 +103,8 @@ export function financeRoutes({ db, requireUser }) {
     recurring: all('SELECT * FROM recurring WHERE user_id = ? ORDER BY id', userId)
       .map((r) => ({ id: r.id, name: r.name, amountCents: r.amount_cents, frequency: r.frequency, due: r.due })),
   });
+
+  router.use(plaid.routes({ requireUser, snapshot }));
 
   router.get('/finance', requireUser, (req, res) => res.json(snapshot(req.user.id)));
 

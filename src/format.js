@@ -9,6 +9,8 @@ export const longDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', mo
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export const formatMoney = (cents) => money.format(cents / 100);
+const stamp = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+export const formatStamp = (ms) => stamp.format(ms);
 export const formatTime = (ms) => time.format(ms);
 export const formatHour = (ms) => hour.format(ms);
 export const formatRange = (a, b) => (a === b ? time.format(a) : time.formatRange(a, b));

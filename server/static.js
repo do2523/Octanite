@@ -2,11 +2,12 @@ import { join } from 'node:path';
 
 const POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
+  "script-src 'self' 'wasm-unsafe-eval' https://cdn.plaid.com/link/v2/stable/link-initialize.js",
+  "frame-src https://cdn.plaid.com/",
   "worker-src 'self' blob:",
   "img-src 'self' blob: data:",
   "style-src 'self' 'unsafe-inline'",
-  "connect-src 'self' blob: data:",
+  "connect-src 'self' blob: data: https://sandbox.plaid.com https://production.plaid.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",

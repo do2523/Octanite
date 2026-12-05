@@ -7,7 +7,7 @@ An illustrated planner for students, with three free tools.
 | Today | Yes, for planner data | Google Calendar timeline, free time, weekly goal, upcoming assignments |
 | Applications | Yes | Add, edit, and delete job applications |
 | Assignments | Yes, plus Google | Reads your "Assignments" calendar |
-| Financial | Yes | Debt chart, Checking and Savings balances, transactions, recurring bills, income |
+| Financial | Yes, plus Plaid for bank sync | Debt chart, Checking and Savings balances, transactions, recurring bills, income |
 | HEIC to PNG | No | Up to 10 per batch, single or zip download |
 | Resize images | No | Up to 10 per batch, aspect lock on by default |
 | Link to QR | No | Preview and PNG download |
@@ -72,9 +72,36 @@ you can pick another. Ocanite reads events from 90 days back to a year ahead and
   `Status: Submitted`, or "This assignment is complete". A past due date never checks the box.
 - **Your changes** to checkboxes and estimates are saved and take priority on every later sync.
 
+## Set up bank sync (Plaid Sandbox)
+
+1. Create a free account at <https://dashboard.plaid.com> and copy your **client ID** and
+   **Sandbox secret** from the keys page.
+2. Add them to `.env` as `PLAID_CLIENT_ID` and `PLAID_SECRET`, and keep `PLAID_ENV=sandbox`.
+3. Restart the server, open **Financial**, and choose **Connect account**.
+4. In Plaid's window, pick any test bank and sign in with `user_good` / `pass_good`.
+   For more lifelike, changing data, use `user_transactions_dynamic` with any password.
+
+Real banks need Plaid's approval, a production secret and `PLAID_ENV=production`. Banks that sign
+in through their own website (OAuth) would also need a redirect URI, which isn't built yet.
+
+## How bank sync behaves
+
+- **Sync** fetches current balances and every transaction change since the last successful sync.
+  Changes and the new position are saved together, so a failed sync can simply be retried.
+- Syncing happens only when you ask (and once right after connecting).
+- **Income** means posted money into Checking or Savings that Plaid categorises as income.
+  Pending items are shown but not counted.
+- **Transfers** between your accounts are recognised by Plaid's category, or by the same amount
+  leaving one connected account and reaching another within four days. They never count as income.
+- Refunds, cash or check deposits, and loan payouts are listed but not counted as income.
+- Synced transactions can't be edited. If you typed in something the bank also reports, delete
+  your copy.
+- A connected Checking or Savings balance replaces the typed one, adding up accounts of that type.
+- **Disconnect** removes the bank at Plaid and deletes its accounts and transactions here.
+
 ## How the Financial page behaves
 
-Everything is typed in by hand; Ocanite doesn't connect to banks.
+Without a bank connection, everything is typed in by hand.
 
 - **Balances:** enter what the account holds today. Transactions you add afterwards, dated that day
   or later, move it. Earlier-dated ones are treated as already included.
@@ -87,8 +114,9 @@ Everything is typed in by hand; Ocanite doesn't connect to banks.
 
 - Data is stored in `data/ocanite.db`. Back up the whole `data` folder.
 - Passwords are hashed with scrypt. Sessions use HTTP-only cookies and last 30 days.
-- Google tokens are encrypted with `APP_SECRET`, or with the key generated in `data/secret.key`.
-  If that key is lost, users need to reconnect Google.
+- Google and Plaid tokens are encrypted with `APP_SECRET`, or with the key generated in
+  `data/secret.key`. If that key is lost, users need to reconnect. Plaid keys and access tokens
+  never reach the browser.
 - Every planner query is limited to the signed-in user.
 - There is no password reset or email verification yet.
 
@@ -112,7 +140,7 @@ Google.
 ## Layout
 
 ```
-server/   Express API, SQLite, sessions, Google OAuth and Calendar
+server/   Express API, SQLite, sessions, Google OAuth and Calendar, Plaid
 shared/   Logic used by both sides (estimates, schedule, validation)
 src/      React pages, components, and styles
 test/     Automated tests

@@ -99,6 +99,41 @@ CREATE TABLE IF NOT EXISTS recurring (
   due TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS recurring_user ON recurring(user_id);
+CREATE TABLE IF NOT EXISTS plaid_items (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  item_id TEXT NOT NULL UNIQUE,
+  access_token TEXT NOT NULL,
+  institution_id TEXT,
+  institution_name TEXT NOT NULL,
+  cursor TEXT NOT NULL DEFAULT '',
+  history_status TEXT,
+  error_code TEXT,
+  last_synced_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS plaid_accounts (
+  account_id TEXT PRIMARY KEY,
+  item_id INTEGER NOT NULL REFERENCES plaid_items(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  mask TEXT,
+  type TEXT NOT NULL CHECK (type IN ('checking','savings','credit')),
+  balance_cents INTEGER
+);
+CREATE TABLE IF NOT EXISTS plaid_transactions (
+  transaction_id TEXT PRIMARY KEY,
+  item_id INTEGER NOT NULL REFERENCES plaid_items(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL,
+  date TEXT NOT NULL,
+  description TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  category TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  pending INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS plaid_transactions_user ON plaid_transactions(user_id, date);
 `;
 
 export function openDatabase(path) {

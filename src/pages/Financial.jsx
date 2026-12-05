@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ACCOUNTS, BANK_ACCOUNTS, monthTotals } from '../../shared/finance.js';
 import { localDate, parseDate } from '../../shared/time.js';
 import { api } from '../api.js';
+import BankSync from '../components/BankSync.jsx';
 import DebtChart from '../components/DebtChart.jsx';
 import { Duck } from '../components/Duck.jsx';
 import { BalanceForm, DebtPanel, RecurringPanel, RowActions, toAmount, TransactionForm } from '../components/MoneyForms.jsx';
@@ -14,13 +15,13 @@ const monthName = new Intl.DateTimeFormat(undefined, { month: 'long' });
 
 const Tag = ({ account }) => <span className={`tag ${account}`}>{ACCOUNTS[account]}</span>;
 
-function Balance({ account, cents, send }) {
+function Balance({ account, cents, synced, send }) {
   const [editing, setEditing] = useState(false);
   const name = `${ACCOUNTS[account]} balance`;
   return (
     <section className="panel balance" aria-label={name}>
       <h2>{name}</h2>
-      {editing ? (
+      {editing && !synced ? (
         <BalanceForm
           cents={cents}
           onCancel={() => setEditing(false)}
@@ -28,18 +29,23 @@ function Balance({ account, cents, send }) {
         />
       ) : (
         <div className="balance-line">
-          <p className={`balance-figure ${cents < 0 ? 'late' : ''}`}>{cents === null ? 'Not set' : formatMoney(cents)}</p>
-          <button type="button" className="link-button" onClick={() => setEditing(true)} aria-label={`${cents === null ? 'Set' : 'Update'} ${name}`}>
-            {cents === null ? 'Set balance' : 'Update'}
-          </button>
+          <p className={`balance-figure ${cents < 0 ? 'late' : ''}`}>{cents === null ? (synced ? 'Unavailable' : 'Not set') : formatMoney(cents)}</p>
+          {synced ? <span className="hint">From your bank</span> : (
+            <button type="button" className="link-button" onClick={() => setEditing(true)} aria-label={`${cents === null ? 'Set' : 'Update'} ${name}`}>
+              {cents === null ? 'Set balance' : 'Update'}
+            </button>
+          )}
         </div>
       )}
     </section>
   );
 }
 
-function Transaction({ item, onEdit, onDelete }) {
-  const sign = item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : '';
+function Transaction({ item, onEdit, onDelete, mixed }) {
+  const fromBank = item.source === 'bank';
+  const arriving = fromBank ? item.direction === 'in' : item.kind === 'income';
+  const sign = arriving ? '+' : item.kind === 'transfer' && !fromBank ? '' : '−';
+  const other = fromBank ? item.otherAccount : item.toAccount;
   return (
     <li className="transaction">
       <span className="when">{formatDay(item.date)}</span>
@@ -47,11 +53,14 @@ function Transaction({ item, onEdit, onDelete }) {
         <h3>{item.description}</h3>
         <p className="tags">
           <Tag account={item.account} />
-          {item.toAccount && <><span className="hint">to</span><Tag account={item.toAccount} /><span className="hint">Transfer</span></>}
+          {other && <><span className="hint">{fromBank && arriving ? 'from' : 'to'}</span><Tag account={other} /></>}
+          {item.kind === 'transfer' && <span className="hint">Transfer</span>}
+          {item.pending && <span className="tag pending">Pending</span>}
+          {mixed && !fromBank && <span className="hint">Added by you</span>}
         </p>
       </div>
       <strong className={`figure ${item.kind}`}>{sign}{formatMoney(item.amountCents)}</strong>
-      <RowActions name={item.description} onEdit={onEdit} onDelete={onDelete} />
+      {!fromBank && <RowActions name={item.description} onEdit={onEdit} onDelete={onDelete} />}
     </li>
   );
 }
@@ -59,7 +68,7 @@ function Transaction({ item, onEdit, onDelete }) {
 function Income({ transactions, onAdd }) {
   const today = localDate();
   const totals = monthTotals(transactions, today);
-  const payments = transactions.filter((t) => t.kind === 'income');
+  const payments = transactions.filter((t) => t.kind === 'income' && !t.pending);
   return (
     <section className="panel" aria-labelledby="income-title">
       <div className="panel-head">
@@ -123,6 +132,17 @@ function Dashboard() {
     setError(null);
   };
 
+  // For bank actions: ignore any page reload that started before or during the change.
+  const update = async (request) => {
+    writes.current += 1;
+    const next = await request();
+    writes.current += 1;
+    const { failures: _, ...picture } = next;
+    setData(picture);
+    setError(null);
+    return next;
+  };
+
   const close = () => setSheet(null);
   const addTransaction = (kind) => setSheet({ type: 'transaction', initial: { kind } });
   const editTransaction = (t) => setSheet({
@@ -139,7 +159,7 @@ function Dashboard() {
       <div className="page-title with-duck">
         <div>
           <h1>Financial</h1>
-          <p>What you owe, what you have, and what has come in. You enter the numbers; nothing connects to your bank.</p>
+          <p>What you owe, what you have, and what has come in. Connect your bank, or enter things yourself.</p>
         </div>
         <Duck pose="sit" className="title-duck" />
       </div>
@@ -149,13 +169,14 @@ function Dashboard() {
       {!data && !error && <p className="loading" role="status">Loading your money…</p>}
       {data && (
         <>
+          <BankSync bank={data.bank} update={update} />
           <div className="overview">
             <section className="panel" aria-labelledby="debt-title">
               <h2 id="debt-title">Debt overview</h2>
               <DebtChart debts={data.debts} onOpen={() => setSheet({ type: 'debts' })} />
             </section>
             <div className="balances">
-              {BANK_ACCOUNTS.map((a) => <Balance key={a} account={a} cents={data.balances[a]} send={send} />)}
+              {BANK_ACCOUNTS.map((a) => <Balance key={a} account={a} cents={data.balances[a]} synced={data.synced.includes(a)} send={send} />)}
               <div className="panel bills-bar">
                 <div>
                   <h2>Subscriptions and recurring bills</h2>
@@ -178,6 +199,7 @@ function Dashboard() {
                     <Transaction
                       key={t.id}
                       item={t}
+                      mixed={data.bank.items.length > 0}
                       onEdit={() => editTransaction(t)}
                       onDelete={() => send(`/transactions/${t.id}`, 'DELETE').catch((e) => setError(e.message))}
                     />

@@ -37,11 +37,13 @@ export function nextDue(first, frequency, today = localDate()) {
   return due;
 }
 
-/** Totals for the calendar month of `today`. Transfers are never counted as income. */
+/** Posted totals for the calendar month of `today`. Transfers are never counted as income. */
 export function monthTotals(transactions, today = localDate()) {
   const totals = { income: 0, transfer: 0 };
   for (const t of transactions) {
-    if (t.kind in totals && t.date.slice(0, 7) === today.slice(0, 7)) totals[t.kind] += t.amountCents;
+    if (t.pending || !(t.kind in totals) || t.date.slice(0, 7) !== today.slice(0, 7)) continue;
+    // A matched bank transfer has two rows; transferCents counts it once.
+    totals[t.kind] += t.kind === 'transfer' ? t.transferCents ?? t.amountCents : t.amountCents;
   }
   return totals;
 }

@@ -439,6 +439,18 @@ input.big-check { width: 28px; height: 28px; margin-top: 2px; border-radius: 9px
 .entry > .error { grid-column: 1 / -1; }
 .application-form label.full { flex-basis: 100%; }
 
+.sync { display: grid; gap: 0.7rem; }
+.sync-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.sync .banner { display: grid; justify-items: start; gap: 0.5rem; margin: 0; }
+.banks > li { padding-top: 0.8rem; border-top: 1px solid var(--rule); }
+.banks > li + li { margin-top: 0.8rem; }
+.bank-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+.bank-account { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(8.5rem, auto); align-items: center; gap: 0.25rem 0.9rem; padding: 0.25rem 0; overflow-wrap: anywhere; }
+.bank-account .tag { justify-self: start; }
+.tag.pending { border-style: dashed; border-color: var(--edge); background: var(--well); }
+.spinner { width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* ---------- motion ---------- */
 
 .duck-wing { transform-origin: 156px 136px; animation: wave 0.7s ease-in-out 0.4s 3 alternate; }
@@ -494,6 +506,8 @@ input.big-check { width: 28px; height: 28px; margin-top: 2px; border-radius: 9px
   .pair { grid-template-columns: 1fr; }
   .transaction { grid-template-columns: minmax(0, 1fr) auto; }
   .transaction .when, .transaction .actions { grid-column: 1 / -1; }
+  .bank-account { grid-template-columns: minmax(0, 1fr) auto; }
+  .bank-account > span:first-child { grid-column: 1 / -1; }
   .size-controls label { width: calc(50% - 1.2rem); }
   .size-controls label.check { width: 100%; margin: 0; }
 }

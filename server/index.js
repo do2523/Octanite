@@ -24,6 +24,9 @@ const app = createApp({
   appUrl,
   googleClientId: process.env.GOOGLE_CLIENT_ID,
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  plaidClientId: process.env.PLAID_CLIENT_ID,
+  plaidSecret: process.env.PLAID_SECRET,
+  plaidEnv: process.env.PLAID_ENV,
 });
 const server = createServer(app);
 
