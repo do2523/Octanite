@@ -9,9 +9,10 @@ const ICONS = {
   Today: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5',
   Applications: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   Assignments: 'M6 4h12v16H6zM9 10l2 2 4-4M9 16h6',
+  Financial: 'M12 3v18M16 7h-5.5a2.5 2.5 0 000 5h3a2.5 2.5 0 010 5H8',
   Tools: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
 };
-const PAGES = [['/', 'Today'], ['/applications', 'Applications'], ['/assignments', 'Assignments'], ['/tools', 'Tools']];
+const PAGES = [['/', 'Today'], ['/applications', 'Applications'], ['/assignments', 'Assignments'], ['/financial', 'Financial'], ['/tools', 'Tools']];
 
 function AccountMenu() {
   const { user, google, apply, refresh } = useSession();

@@ -7,6 +7,7 @@ An illustrated planner for students, with three free tools.
 | Today | Yes, for planner data | Google Calendar timeline, free time, weekly goal, upcoming assignments |
 | Applications | Yes | Add, edit, and delete job applications |
 | Assignments | Yes, plus Google | Reads your "Assignments" calendar |
+| Financial | Yes | Debt chart, Checking and Savings balances, transactions, recurring bills, income |
 | HEIC to PNG | No | Up to 10 per batch, single or zip download |
 | Resize images | No | Up to 10 per batch, aspect lock on by default |
 | Link to QR | No | Preview and PNG download |
@@ -70,6 +71,17 @@ you can pick another. Ocanite reads events from 90 days back to a year ahead and
 - **Completion:** checked automatically only for explicit statements such as `Done`,
   `Status: Submitted`, or "This assignment is complete". A past due date never checks the box.
 - **Your changes** to checkboxes and estimates are saved and take priority on every later sync.
+
+## How the Financial page behaves
+
+Everything is typed in by hand; Ocanite doesn't connect to banks.
+
+- **Balances:** enter what the account holds today. Transactions you add afterwards, dated that day
+  or later, move it. Earlier-dated ones are treated as already included.
+- **Income** is only transactions of type Income. Transfers between your own accounts, including
+  credit card payments, are totalled separately.
+- **Next due dates** roll forward automatically once a date passes.
+- **Debts** are tracked on their own; transactions don't change them.
 
 ## Data and security
 

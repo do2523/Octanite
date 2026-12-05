@@ -7,6 +7,8 @@ const withWeekday = new Intl.DateTimeFormat(undefined, { weekday: 'short', month
 const withYear = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 export const longDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+export const formatMoney = (cents) => money.format(cents / 100);
 export const formatTime = (ms) => time.format(ms);
 export const formatHour = (ms) => hour.format(ms);
 export const formatRange = (a, b) => (a === b ? time.format(a) : time.formatRange(a, b));

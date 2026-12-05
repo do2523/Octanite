@@ -2,6 +2,7 @@ import express, { Router } from 'express';
 import { createAuth } from './auth.js';
 import { calendarRoutes } from './calendar.js';
 import { HttpError } from './errors.js';
+import { financeRoutes } from './finance.js';
 import { createGoogle } from './google.js';
 import { plannerRoutes } from './planner.js';
 import { createVault } from './security.js';
@@ -36,6 +37,7 @@ export function createApp({ db, secret, appUrl, googleClientId, googleClientSecr
   api.use(auth.router);
   api.use(google.router);
   api.use(plannerRoutes({ db, requireUser: auth.requireUser }));
+  api.use(financeRoutes({ db, requireUser: auth.requireUser }));
   api.use(calendarRoutes({ db, google, requireUser: auth.requireUser }));
   api.use(() => { throw new HttpError(404, 'Not found.'); });
   api.use((error, _req, res, _next) => {

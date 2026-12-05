@@ -3,6 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { monthTotals } from '../shared/finance.js';
+import { localDate } from '../shared/time.js';
 import { createApp } from '../server/app.js';
 import { openDatabase } from '../server/db.js';
 import { fakeGoogle } from './fake-google.js';
@@ -72,6 +74,41 @@ test('sign up, log in, and refuse bad input', async () => {
   assert.equal((await client()('/auth/login', { method: 'POST', body: { email: 'a@x.edu', password: 'correct horse' } })).status, 200);
   const stored = db.prepare('SELECT password_hash FROM users').get().password_hash;
   assert.ok(!stored.includes('correct horse'));
+});
+
+test('financial records: balances, shared transactions, and privacy', async () => {
+  const user = client();
+  const other = client();
+  await user('/auth/signup', { method: 'POST', body: person('money@x.edu') });
+  await other('/auth/signup', { method: 'POST', body: person('other@x.edu') });
+  assert.equal((await client()('/finance')).status, 401);
+
+  const today = localDate();
+  const add = (body) => user('/finance/transactions', { method: 'POST', body: { date: today, description: 'x', account: 'checking', ...body } });
+  await add({ kind: 'expense', amount: '999' }); // already part of the balance entered next
+  await user('/finance/balances/checking', { method: 'PUT', body: { amount: '1,000.00', today } });
+  await add({ kind: 'income', amount: '500', description: 'Paycheck' });
+  await add({ kind: 'expense', amount: '20.50', account: 'credit' });
+  await add({ kind: 'expense', amount: '10', date: '2020-01-01' }); // back-dated history
+  await user('/finance/balances/savings', { method: 'PUT', body: { amount: '0', today } });
+  const after = (await add({ kind: 'transfer', amount: '200', toAccount: 'savings' })).body;
+  assert.deepEqual(after.balances, { checking: 130000, savings: 20000 });
+  assert.equal(after.transactions.at(-1).date, '2020-01-01');
+  assert.deepEqual(monthTotals(after.transactions, today), { income: 50000, transfer: 20000 });
+
+  assert.equal((await add({ kind: 'income', amount: '5', account: 'credit' })).status, 400);
+  assert.equal((await add({ kind: 'transfer', amount: '5', toAccount: 'checking' })).status, 400);
+  assert.equal((await add({ kind: 'expense', amount: '0' })).status, 400);
+  assert.equal((await add({ kind: 'expense', amount: '5', date: '2999-01-01' })).status, 400);
+
+  const debt = (await user('/finance/debts', { method: 'POST', body: { name: 'Loan', balance: '2500' } })).body.debts[0];
+  assert.equal(debt.balanceCents, 250000);
+  assert.equal((await other(`/finance/debts/${debt.id}`, { method: 'DELETE' })).status, 404);
+  assert.equal((await other('/finance')).body.transactions.length, 0);
+  const edited = await user(`/finance/debts/${debt.id}`, { method: 'PUT', body: { name: 'Loan', balance: '0' } });
+  assert.equal(edited.body.debts[0].balanceCents, 0);
+  const bill = await user('/finance/recurring', { method: 'POST', body: { name: 'Rent', amount: '900', frequency: 'monthly', due: today } });
+  assert.equal(bill.body.recurring[0].amountCents, 90000);
 });
 
 test('planner requires a session and blocks forged requests', async () => {

@@ -5,6 +5,7 @@ import Header from './components/Header.jsx';
 import Applications from './pages/Applications.jsx';
 import Assignments from './pages/Assignments.jsx';
 import Auth from './pages/Auth.jsx';
+import Financial from './pages/Financial.jsx';
 import Today from './pages/Today.jsx';
 import Tools from './pages/Tools.jsx';
 import { useSession } from './session.jsx';
@@ -15,7 +16,7 @@ const Resize = lazy(() => import('./pages/Resize.jsx'));
 const Qr = lazy(() => import('./pages/Qr.jsx'));
 
 const TITLES = {
-  '/': 'Today', '/applications': 'Applications', '/assignments': 'Assignments', '/tools': 'Tools',
+  '/': 'Today', '/applications': 'Applications', '/assignments': 'Assignments', '/financial': 'Financial', '/tools': 'Tools',
   '/tools/heic-to-png': 'HEIC to PNG', '/tools/resize-images': 'Resize images', '/tools/link-to-qr': 'Link to QR',
   '/login': 'Log in', '/signup': 'Sign up',
 };
@@ -56,6 +57,7 @@ export default function App() {
                 <Route path="/" element={<Today />} />
                 <Route path="/applications" element={<Applications />} />
                 <Route path="/assignments" element={<Assignments />} />
+                <Route path="/financial" element={<Financial />} />
                 <Route path="/tools" element={<Tools />} />
                 <Route path="/tools/heic-to-png" element={<Heic />} />
                 <Route path="/tools/resize-images" element={<Resize />} />

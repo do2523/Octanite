@@ -64,6 +64,41 @@ CREATE TABLE IF NOT EXISTS assignments (
   estimate_override INTEGER,
   UNIQUE (user_id, calendar_id, event_id)
 );
+CREATE TABLE IF NOT EXISTS debts (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  balance_cents INTEGER NOT NULL CHECK (balance_cents >= 0)
+);
+CREATE INDEX IF NOT EXISTS debts_user ON debts(user_id);
+CREATE TABLE IF NOT EXISTS account_balances (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account TEXT NOT NULL CHECK (account IN ('checking','savings')),
+  amount_cents INTEGER NOT NULL,
+  as_of TEXT NOT NULL,
+  last_txn_id INTEGER NOT NULL,
+  PRIMARY KEY (user_id, account)
+);
+CREATE TABLE IF NOT EXISTS transactions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('expense','income','transfer')),
+  date TEXT NOT NULL,
+  description TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+  account TEXT NOT NULL CHECK (account IN ('checking','savings','credit')),
+  to_account TEXT CHECK (to_account IN ('checking','savings','credit'))
+);
+CREATE INDEX IF NOT EXISTS transactions_user ON transactions(user_id, date);
+CREATE TABLE IF NOT EXISTS recurring (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+  frequency TEXT NOT NULL,
+  due TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS recurring_user ON recurring(user_id);
 `;
 
 export function openDatabase(path) {

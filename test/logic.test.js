@@ -1,3 +1,4 @@
+import { nextDue, parseCents } from '../shared/finance.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { saysComplete } from '../shared/completion.js';
@@ -108,4 +109,15 @@ test('batches, names, text and dates', () => {
   assert.equal(weekStart(new Date(2026, 11, 6)), '2026-11-30');
   assert.equal(weekStart(new Date(2026, 11, 7)), '2026-12-07');
   assert.equal(isDate('2026-02-30'), false);
+});
+
+test('money amounts and recurring due dates', () => {
+  assert.equal(parseCents('$1,250.5'), 125050);
+  assert.equal(parseCents('-3', { negative: true }), -300);
+  for (const bad of ['', 'abc', '-3', '1.234', '1e5']) assert.equal(parseCents(bad), null, bad);
+  assert.equal(nextDue('2026-01-31', 'monthly', '2026-02-01'), '2026-02-28');
+  assert.equal(nextDue('2026-01-31', 'monthly', '2026-03-01'), '2026-03-31');
+  assert.equal(nextDue('2026-12-01', 'weekly', '2026-12-04'), '2026-12-08');
+  assert.equal(nextDue('2024-02-29', 'yearly', '2025-01-01'), '2025-02-28');
+  assert.equal(nextDue('2027-01-01', 'quarterly', '2026-12-04'), '2027-01-01');
 });
