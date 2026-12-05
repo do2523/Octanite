@@ -12,6 +12,9 @@ import { formatDay, formatMoney } from '../format.js';
 import { useSession } from '../session.jsx';
 
 const monthName = new Intl.DateTimeFormat(undefined, { month: 'long' });
+// Only the lists are shortened. Everything stays saved, and monthly totals count all of it.
+const SHOWN_TRANSACTIONS = 100;
+const SHOWN_PAYMENTS = 10;
 
 const Tag = ({ account }) => <span className={`tag ${account}`}>{ACCOUNTS[account]}</span>;
 
@@ -84,9 +87,10 @@ function Income({ transactions, onAdd }) {
         <b>{formatMoney(totals.transfer)}</b>
       </p>
       {payments.length === 0 && <p className="empty">No payments recorded yet. Paychecks you add appear here and in Transactions.</p>}
+      {payments.length > SHOWN_PAYMENTS && <p className="hint">Showing the latest {SHOWN_PAYMENTS} payments.</p>}
       {payments.length > 0 && (
         <ul className="payments">
-          {payments.map((p) => (
+          {payments.slice(0, SHOWN_PAYMENTS).map((p) => (
             <li key={p.id}>
               <h3>{p.description}</h3>
               <strong className="figure income">{formatMoney(p.amountCents)}</strong>
@@ -193,9 +197,10 @@ function Dashboard() {
                 <button type="button" className="button small" onClick={() => addTransaction('expense')}>Add transaction</button>
               </div>
               {data.transactions.length === 0 && <p className="empty">No transactions yet. Add a purchase, a paycheck, or a transfer.</p>}
+              {data.transactions.length > SHOWN_TRANSACTIONS && <p className="hint">Showing the latest {SHOWN_TRANSACTIONS} transactions.</p>}
               {data.transactions.length > 0 && (
                 <ul>
-                  {data.transactions.map((t) => (
+                  {data.transactions.slice(0, SHOWN_TRANSACTIONS).map((t) => (
                     <Transaction
                       key={t.id}
                       item={t}

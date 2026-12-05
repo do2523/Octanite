@@ -110,7 +110,8 @@ test('later syncs apply changes and removals without duplicates', async () => {
     removed: [{ transaction_id: 'Coffee pending', account_id: 'card' }],
     next_cursor: 'later',
   };
-  plaid.state.accounts[0].balances.current = 777.77;
+  plaid.state.accounts[0].balances = { current: 800, available: 777.77 }; // pending spending
+  plaid.state.accounts[2].balances = { current: 410, available: 1590 }; // available credit isn't debt
   // Data changing mid-pagination restarts from the saved cursor.
   plaid.state.fail['sync:done'] = ['TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION'];
   const first = (await owner('/plaid/sync', 'POST')).body;
@@ -119,6 +120,7 @@ test('later syncs apply changes and removals without duplicates', async () => {
   assert.equal(byName(first).Paycheck.amountCents, 95000);
   assert.equal(byName(first)['Coffee pending'], undefined);
   assert.equal(first.balances.checking, 77777);
+  assert.equal(first.bank.items[0].accounts.find((a) => a.type === 'credit').balanceCents, 41000);
   const again = (await owner('/plaid/sync', 'POST')).body;
   assert.equal(again.transactions.length, 8);
   assert.equal(cursor(), 'later');

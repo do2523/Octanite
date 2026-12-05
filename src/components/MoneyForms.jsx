@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ACCOUNTS, BANK_ACCOUNTS, FREQUENCIES, KINDS, nextDue } from '../../shared/finance.js';
 import { localDate } from '../../shared/time.js';
 import { formatDay, formatMoney } from '../format.js';
+import BillLogo from './BillLogo.jsx';
 
 export const toAmount = (cents) => (cents / 100).toFixed(2);
 
@@ -136,7 +137,7 @@ export function RowActions({ name, onEdit, onDelete }) {
 }
 
 /** One saved debt or bill inside a panel, with edit and delete. */
-function Entry({ title, detail, figure, EditForm, initial, onSave, onDelete }) {
+function Entry({ logo, title, detail, figure, EditForm, initial, onSave, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
 
@@ -149,9 +150,12 @@ function Entry({ title, detail, figure, EditForm, initial, onSave, onDelete }) {
   }
   return (
     <li className="entry">
-      <div>
-        <h3>{title}</h3>
-        {detail && <p className="hint">{detail}</p>}
+      <div className={logo ? 'with-logo' : undefined}>
+        {logo}
+        <div>
+          <h3>{title}</h3>
+          {detail && <p className="hint">{detail}</p>}
+        </div>
       </div>
       <strong className="figure">{figure}</strong>
       <RowActions name={title} onEdit={() => setEditing(true)} onDelete={() => onDelete().catch((e) => setError(e.message))} />
@@ -186,7 +190,9 @@ export function DebtPanel({ debts, send }) {
 
 export function RecurringPanel({ bills, send }) {
   const today = localDate();
-  const upcoming = bills.map((b) => ({ ...b, next: nextDue(b.due, b.frequency, today) })).sort((a, b) => a.next.localeCompare(b.next));
+  // Most expensive first; equal amounts go by whichever is due sooner.
+  const upcoming = bills.map((b) => ({ ...b, next: nextDue(b.due, b.frequency, today) }))
+    .sort((a, b) => b.amountCents - a.amountCents || a.next.localeCompare(b.next));
   return (
     <>
       {upcoming.length === 0 && <p className="empty entries">Nothing here yet. Add rent, a subscription, or any cost that repeats.</p>}
@@ -195,6 +201,7 @@ export function RecurringPanel({ bills, send }) {
           {upcoming.map((b) => (
             <Entry
               key={b.id}
+              logo={<BillLogo name={b.name} />}
               title={b.name}
               detail={`${FREQUENCIES[b.frequency]}. Next due ${b.next === today ? 'today' : formatDay(b.next)}.`}
               figure={formatMoney(b.amountCents)}

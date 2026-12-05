@@ -97,6 +97,8 @@ in through their own website (OAuth) would also need a redirect URI, which isn't
 - Synced transactions can't be edited. If you typed in something the bank also reports, delete
   your copy.
 - A connected Checking or Savings balance replaces the typed one, adding up accounts of that type.
+  It is the bank's **available** balance, which already reflects pending activity. Credit cards
+  show the current amount owed. Transactions are never added on top of a bank balance.
 - **Disconnect** removes the bank at Plaid and deletes its accounts and transactions here.
 
 ## How the Financial page behaves

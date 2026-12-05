@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import { academicRoutes } from './academic.js';
 import { createAuth } from './auth.js';
 import { calendarRoutes } from './calendar.js';
 import { HttpError } from './errors.js';
@@ -46,6 +47,7 @@ export function createApp({
   api.use(auth.router);
   api.use(google.router);
   api.use(plannerRoutes({ db, requireUser: auth.requireUser }));
+  api.use(academicRoutes({ db, requireUser: auth.requireUser }));
   api.use(financeRoutes({ db, plaid, requireUser: auth.requireUser }));
   api.use(calendarRoutes({ db, google, requireUser: auth.requireUser }));
   api.use(() => { throw new HttpError(404, 'Not found.'); });

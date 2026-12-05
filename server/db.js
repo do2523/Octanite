@@ -134,6 +134,39 @@ CREATE TABLE IF NOT EXISTS plaid_transactions (
   pending INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS plaid_transactions_user ON plaid_transactions(user_id, date);
+CREATE TABLE IF NOT EXISTS courses (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code TEXT NOT NULL,
+  title TEXT NOT NULL,
+  credits REAL NOT NULL CHECK (credits >= 0),
+  term TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL CHECK (status IN ('remaining','progress','completed','review')),
+  category TEXT NOT NULL,
+  area TEXT,
+  gened INTEGER NOT NULL DEFAULT 0,
+  transfer INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
+  UNIQUE (user_id, code)
+);
+CREATE TABLE IF NOT EXISTS plan_courses (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  term INTEGER NOT NULL CHECK (term >= 0),
+  code TEXT NOT NULL,
+  title TEXT NOT NULL,
+  credits REAL NOT NULL CHECK (credits >= 0)
+);
+CREATE INDEX IF NOT EXISTS plan_courses_user ON plan_courses(user_id);
+CREATE TABLE IF NOT EXISTS plan_settings (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  terms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS degree_settings (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  gened_complete INTEGER NOT NULL DEFAULT 0,
+  foundation TEXT NOT NULL DEFAULT 'not_passed'
+);
 `;
 
 export function openDatabase(path) {

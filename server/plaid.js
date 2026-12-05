@@ -32,6 +32,15 @@ function accountType(a) {
 
 const toCents = (n) => (typeof n === 'number' ? Math.round(n * 100) : null);
 
+/**
+ * Checking and savings show what's available, which already reflects pending activity and matches
+ * the bank's app. For a credit card, "available" is unused credit, so the amount owed is `current`.
+ */
+function shownBalance(a, type) {
+  const { available, current } = a.balances ?? {};
+  return toCents(type === 'credit' ? current : available ?? current);
+}
+
 export function createPlaid({ db, vault, clientId, secret, environment = 'sandbox', fetchImpl = fetch }) {
   const configured = Boolean(clientId && secret) && ENVIRONMENTS.includes(environment);
   const running = new Map();
@@ -92,7 +101,7 @@ export function createPlaid({ db, vault, clientId, secret, environment = 'sandbo
     for (const a of accounts) {
       const type = accountType(a);
       if (!type) continue;
-      save.run(a.account_id, itemId, userId, a.name, a.mask ?? null, type, toCents(a.balances?.current ?? a.balances?.available));
+      save.run(a.account_id, itemId, userId, a.name, a.mask ?? null, type, shownBalance(a, type));
     }
   }
 
